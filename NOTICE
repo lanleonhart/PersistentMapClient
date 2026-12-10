@@ -1,0 +1,22 @@
+GN Wars war client (PersistentMapClient and PersistentMapAPI)
+
+This program is based on PersistentMap by Morphyum
+(https://github.com/Morphyum/PersistentMap), licensed under the
+GNU General Public License, version 3.
+
+It was modified by Lan Leonhart for the GN Wars war server: the client
+was largely rewritten (war map, contracts, shops, missions, install check)
+and the shared API classes were extended. The modified program is
+distributed under the same licence, GPL-3.0. See LICENSE.
+
+Copyright (C) 2018 Morphyum
+Copyright (C) 2024-2026 Lan Leonhart
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General
+Public License for more details.
+
+BATTLETECH is a trademark of The Topps Company, Inc. GN Wars is an
+unofficial fan project and is not affiliated with or endorsed by Topps,
+Harebrained Schemes or Paradox Interactive.

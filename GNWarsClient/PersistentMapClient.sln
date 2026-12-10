@@ -1,0 +1,31 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.33530.505
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PersistentMapClient", "PersistentMapClient\PersistentMapClient.csproj", "{9A071EF5-1C03-4ECB-B2D7-876E02841E6B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PersistentMapAPI", "..\GNWarsAPI\PersistentMapAPI\PersistentMapAPI.csproj", "{6099FF18-F83E-42F6-B83C-AAC37ED19594}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9A071EF5-1C03-4ECB-B2D7-876E02841E6B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9A071EF5-1C03-4ECB-B2D7-876E02841E6B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9A071EF5-1C03-4ECB-B2D7-876E02841E6B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9A071EF5-1C03-4ECB-B2D7-876E02841E6B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6099FF18-F83E-42F6-B83C-AAC37ED19594}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6099FF18-F83E-42F6-B83C-AAC37ED19594}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6099FF18-F83E-42F6-B83C-AAC37ED19594}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6099FF18-F83E-42F6-B83C-AAC37ED19594}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {7658EE77-61C4-4110-82D4-67E49EC04D5D}
+	EndGlobalSection
+EndGlobal
