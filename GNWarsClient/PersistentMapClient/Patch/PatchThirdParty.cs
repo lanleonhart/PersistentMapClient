@@ -1,5 +1,7 @@
 using BattleTech;
+using BattleTech.Data;
 using Harmony;
+using HBS.Collections;
 using System;
 using System.Collections.Generic;
 
@@ -8,7 +10,7 @@ namespace PersistentMapClient
     /// <summary>
     /// A contract's third party (the "hostile to all" team of a three-way battle) comes from the map, like
     /// its employer and target: a faction that owns this system or a neighbouring one, or a mercenary
-    /// company or pirate faction from anywhere (owner, 2026-12-09). The game picked it from every faction
+    /// company or pirate faction from anywhere, if it has Mechs (owner, 2026-12-09; Mechs check 2026-12-11). The game picked it from every faction
     /// marked possible-hostile-to-all, Clans included, with no regard to where the contract is; a Clan
     /// lance turned up as the third party far from any Clan world.
     ///
@@ -56,7 +58,9 @@ namespace PersistentMapClient
             foreach (FactionValue f in FactionEnumeration.FactionList)
             {
                 if (f == null || f.IsInvalidUnset || f == FactionEnumeration.GetNoFactionValue()) continue;
-                bool anywhere = f.IsMercenary || f.IsPirate;
+                // a mercenary or pirate from anywhere only if it has Mechs of its own: RazorbackMercs, MasonsMarauders,
+                // RedHareRegiment and FlakJackals have none, so their lances dropped random Mechs (owner, 2026-12-11)
+                bool anywhere = (f.IsMercenary || f.IsPirate) && HasMechs(sim, f.Name);
                 bool bordering = border.Contains(f.Name) && f.IsPossibleHostileToAllFaction;
                 if (!anywhere && !bordering) continue;
                 if (f.Equals(employer) || f.Equals(target)) continue;
@@ -66,6 +70,22 @@ namespace PersistentMapClient
                 allowed.Add(f);
             }
             return allowed;
+        }
+
+        static readonly Dictionary<string, bool> mechs = new Dictionary<string, bool>();
+
+        /// <summary>Whether the unit database holds a Mech the game may field for this faction (asked once per faction).</summary>
+        static bool HasMechs(SimGameState sim, string faction)
+        {
+            if (mechs.TryGetValue(faction, out bool has)) return has;
+            MetadataDatabase mdd = MetadataDatabase.Instance;
+            if (mdd == null) return true;       // no database yet: don't judge, the old rule stands
+            List<UnitDef_MDD> found = mdd.GetMatchingUnitDefs(new TagSet(new[] { faction, "unit_mech" }), new TagSet(), false,
+                                                              sim?.CurrentDate, sim?.CompanyTags ?? new TagSet());
+            has = found != null && found.Count > 0;
+            mechs[faction] = has;
+            if (!has) PersistentMapClient.Logger.Log($"Third party: {faction} has no Mechs; it is never picked from afar.");
+            return has;
         }
     }
 }

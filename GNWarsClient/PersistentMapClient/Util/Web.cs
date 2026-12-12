@@ -146,6 +146,13 @@ namespace PersistentMapClient {
 		/// works independently of the side that records a purchase. Offering a shop we cannot complete a sale
 		/// through is worse than not offering one: the player spends the money and receives nothing.
 		/// </summary>
+		/// <summary>The server lists this install as exempt from the launcher check (its missions count anyway).</summary>
+		public static bool InstallCheckWaived()
+		{
+			RefreshServerSettings();
+			return serverSettings.InstallCheckWaived;
+		}
+
 		public static bool EconomyEnabled()
 		{
 			RefreshServerSettings();

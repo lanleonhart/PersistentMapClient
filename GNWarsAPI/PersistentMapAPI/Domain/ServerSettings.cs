@@ -52,5 +52,12 @@ namespace PersistentMapAPI.Domain
         
         [JsonProperty("Max_Planets_Per_Player")]
         public int Max_Planets_Per_Player { get; set; }
+
+        /// <summary>
+        /// Whether the asking install is on the server's InstallCheckExempt list, so its missions count without a fresh
+        /// launcher check. Only tells the client not to warn; the server still decides each result on its own.
+        /// </summary>
+        [JsonProperty("InstallCheckWaived")]
+        public bool InstallCheckWaived { get; set; } = false;
     }
 }

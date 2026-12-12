@@ -40,6 +40,21 @@ namespace PersistentMapClient
         /// </summary>
         public static string WhyThisSessionWillNotCount()
         {
+            string why = Reason();
+            if (why == null) return null;
+            // an install the server lists in InstallCheckExempt counts anyway: don't warn (owner, 2026-12-11)
+            if (Web.InstallCheckWaived())
+            {
+                if (!_waivedLogged) { _waivedLogged = true; PersistentMapClient.Logger.Log($"Install check waived by the server; not warning. ({why})"); }
+                return null;
+            }
+            return why;
+        }
+
+        static bool _waivedLogged;
+
+        static string Reason()
+        {
             Read();
 
             if (string.IsNullOrEmpty(_verdict))
