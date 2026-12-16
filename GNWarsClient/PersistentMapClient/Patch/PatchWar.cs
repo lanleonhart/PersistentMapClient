@@ -157,6 +157,31 @@ namespace PersistentMapClient
 	[HarmonyPatch(typeof(SimGameState), "DeductQuarterlyFunds")]
 	public static class SimGameState_DeductQuarterlyFunds_Patch
 	{
+		private static readonly MethodInfo SystemMaxContracts = AccessTools.Method(typeof(StarSystem), "GetSystemMaxContracts");
+		private static readonly MethodInfo SetCurMaxContracts = AccessTools.Property(typeof(StarSystem), "CurMaxContracts")?.GetSetMethod(true);
+
+		/// <summary>
+		/// Every planet's contract budget back to its full count at month end, every planet, depletable ones too. The game takes
+		/// one off per finished mission and gives back half a contract every 31 days, only while you are there, so the lists
+		/// shrank month on month to nothing (Missions vanishing, bug #1, 2026-12-15). The Command Center rebuilds the list.
+		/// </summary>
+		internal static void RenewContractBudgets(SimGameState sim)
+		{
+			try
+			{
+				int renewed = 0;
+				foreach (StarSystem system in sim.StarSystems)
+				{
+					float full = (int)SystemMaxContracts.Invoke(system, null);
+					if (system.CurMaxContracts >= full) continue;
+					SetCurMaxContracts.Invoke(system, new object[] { full });
+					renewed++;
+				}
+				PersistentMapClient.Logger.Log($"Month end: contract budgets renewed on {renewed} planets");
+			}
+			catch (Exception e) { PersistentMapClient.Logger.LogError(e); }
+		}
+
 		static bool Prefix(SimGameState __instance, int quarterPassed)
 		{
 			try
@@ -176,8 +201,8 @@ namespace PersistentMapClient
 				AccessTools.Method(typeof(SimGameState), "OnNewQuarterBegin")
 					.Invoke(__instance, new object[] { });
 
+				RenewContractBudgets(__instance);
 				__instance.CurSystem.ResetContracts();
-				//__instance.CurSystem.GenerateInitialContracts();
 				return false;
 			}
 			catch (Exception e)
