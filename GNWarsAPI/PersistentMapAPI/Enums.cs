@@ -138,6 +138,8 @@ namespace PersistentMapAPI
 		lunar,
 	}
 
+	// The old planetary upgrades are gone (December 19, 2026); the enum stays for the factories and blueprints, which
+	// store these values as ints. Never renumber or delete a member.
 	public enum PlanetUpgrades
 	{
         None,
@@ -245,13 +247,4 @@ namespace PersistentMapAPI
 		[Obsolete("Use ResearchLab instead")]
 		WarScienceInstitute
     }
-
-	public enum UpgradeCategory
-	{
-		Military,
-		Industry,
-		Economy,
-		Infrastructure,
-		Science
-	}
 }

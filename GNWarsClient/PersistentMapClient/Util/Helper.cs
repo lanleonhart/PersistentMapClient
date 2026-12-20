@@ -665,8 +665,7 @@ namespace PersistentMapClient
         /// <summary>
         /// Planetary support exactly as the server works it out (WarRules.ComputeSupport), so the number a player
         /// sees is the number that is applied: every planet held above 50% by the attacker or the defender counts
-        /// +1 or -1 when it lies within its support radius of the target (25 LY, 30 with a Commercial Spaceport),
-        /// twice with a Military Spaceport, and the target counts for whoever holds it. Clamped to +/-20.
+        /// +1 or -1 when it lies within 25 LY of the target, and the target counts for whoever holds it. Clamped to +/-20.
         /// Read from the war map, not the game's own ownership, because the war map is what the server reads.
         /// </summary>
         public static int CalculatePlanetSupport(SimGameState Sim, StarSystem attackSystem, FactionValue attacker, FactionValue defender)
@@ -687,11 +686,9 @@ namespace PersistentMapClient
                 {
                     if (other.Position == null || target.Position == null) continue;
                     double dx = other.Position.x - target.Position.x, dy = other.Position.y - target.Position.y;
-                    bool commercial = other.Upgrades != null && other.Upgrades.Contains((int)PersistentMapAPI.PlanetUpgrades.CommercialSpaceport);
-                    if (Math.Sqrt(dx * dx + dy * dy) > (commercial ? 30 : 25)) continue;
+                    if (Math.Sqrt(dx * dx + dy * dy) > 25) continue;   // the server's WarRules.SupportRadiusLY
                 }
-                int weight = other.Upgrades != null && other.Upgrades.Contains((int)PersistentMapAPI.PlanetUpgrades.MilitarySpaceport) ? 2 : 1;
-                net += forAttacker ? weight : -weight;
+                net += forAttacker ? 1 : -1;
             }
             return Math.Max(-MaxPlanetSupport, Math.Min(MaxPlanetSupport, net));
         }
@@ -700,6 +697,33 @@ namespace PersistentMapClient
         /// Copies every company stat named GNWars_Ext_&lt;key&gt; into the result as an extension. Other mods use this to
         /// tell the server something about a mission; this mod attaches no meaning to any of it.
         /// </summary>
+        /// <summary>
+        /// Mechs destroyed in the fight just finished, by side, for the HPG Frontline Report: the player's side (every
+        /// friendly team) and the enemy's. A neutral third party counts for neither. Left null when the combat is gone.
+        /// </summary>
+        public static void CountMechsLost(PersistentMapAPI.Domain.MissionResultDTO mresult)
+        {
+            try
+            {
+                var combat = UnityGameInstance.BattleTechGame?.Combat;
+                if (mresult == null || combat?.AllMechs == null || combat.LocalPlayerTeam == null) return;
+                int ours = 0, theirs = 0;
+                foreach (Mech mech in combat.AllMechs)
+                {
+                    if (mech == null || !mech.IsDead || mech.team == null) continue;
+                    if (combat.HostilityMatrix.IsEnemy(combat.LocalPlayerTeam, mech.team)) theirs++;
+                    else if (combat.HostilityMatrix.IsFriendly(combat.LocalPlayerTeam, mech.team)) ours++;
+                }
+                mresult.MechsLostEmployer = ours;
+                mresult.MechsLostTarget = theirs;
+                PersistentMapClient.Logger.Log($"Mechs destroyed: {ours} on our side, {theirs} on theirs");
+            }
+            catch (Exception e)
+            {
+                PersistentMapClient.Logger.LogError(e);
+            }
+        }
+
         public static void AddExtensions(PersistentMapAPI.Domain.MissionResultDTO mresult)
         {
             const string Prefix = "GNWars_Ext_";

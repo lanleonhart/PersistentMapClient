@@ -47,9 +47,6 @@ namespace PersistentMapAPI.Domain
         [JsonProperty("EconomyEnabled")]
         public bool EconomyEnabled { get; set; } = false;
 
-        [JsonProperty("PlanetSlotsByClimate")]
-        public Dictionary<string, int> PlanetSlotsByClimate { get; set; } = new Dictionary<string, int>();
-        
         [JsonProperty("Max_Planets_Per_Player")]
         public int Max_Planets_Per_Player { get; set; }
 
@@ -59,5 +56,8 @@ namespace PersistentMapAPI.Domain
         /// </summary>
         [JsonProperty("InstallCheckWaived")]
         public bool InstallCheckWaived { get; set; } = false;
+
+        /// <summary>Whether Discord /swap waits between career changes (the server's CareerSwapTimer).</summary>
+        public bool CareerSwapTimer { get; set; } = true;
     }
 }

@@ -59,10 +59,7 @@ namespace PersistentMapAPI.Domain
 		[IgnoreDataMember]
 		public string ExiledAdministrator_ClientID;
 		public DateTime? ExileDate;
-	
-		// Planetary Upgrades - stored as compact integer list (enum values)
-		public List<int> Upgrades = new List<int>();
-	
+
 
         [System.Serializable]
 		public class Vector3 { 

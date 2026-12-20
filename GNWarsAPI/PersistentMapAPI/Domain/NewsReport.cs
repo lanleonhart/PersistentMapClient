@@ -45,3 +45,77 @@ namespace PersistentMapAPI.Domain
         public const string Notice = "Notice";          // anything else the server announces
     }
 }
+
+namespace PersistentMapAPI.Domain
+{
+    /// <summary>
+    /// One HPG summary post, built by the server from the last 24 hours of battles and drawn by the Discord bot
+    /// (HpgCards in the bot): the Daily Dispatch once a day at 12:00 UTC, the Frontline Report every 2 hours.
+    /// </summary>
+    public class HpgReport
+    {
+        public const string Dispatch = "Dispatch", Frontline = "Frontline";
+
+        public ulong channelId;
+        public bool silent;
+        /// <summary><see cref="Dispatch"/> or <see cref="Frontline"/>.</summary>
+        public string kind;
+        /// <summary>The slot this report is for (12:00, 14:00 ...), UTC; it covers the 24 hours before it.</summary>
+        public DateTime atUtc;
+
+        // Daily Dispatch
+        public List<HpgCompany> companies = new List<HpgCompany>();
+        public List<HpgWorlds> worlds = new List<HpgWorlds>();
+        /// <summary>The planet with the most battles; null when nothing was fought.</summary>
+        public HpgPlanet hottest;
+
+        // Frontline Report
+        public List<HpgPlanet> planets = new List<HpgPlanet>();
+    }
+
+    /// <summary>A player company's last 24 hours. War Score adds up each control-moving win's control times its difficulty (1 to 10).</summary>
+    public class HpgCompany
+    {
+        public string Name;
+        public string Faction;
+        /// <summary>Where it flew the most missions.</summary>
+        public string MostAt;
+        public int Score;
+        public int Control;
+        public int Missions;
+        public double AvgDifficulty;
+    }
+
+    public class HpgWorlds
+    {
+        public string Faction;
+        public int Won;
+        public int Lost;
+    }
+
+    public class HpgPlanet
+    {
+        public string Planet;
+        /// <summary>The two largest holders now, largest first; one entry when a single faction holds it all.</summary>
+        public List<NewsControl> Control = new List<NewsControl>();
+        public int Battles;
+        /// <summary>Times it changed hands.</summary>
+        public int Captures;
+        /// <summary>The two sides shown, each with the Mechs it lost there (the bot shows them as lances).</summary>
+        public List<HpgSide> Sides = new List<HpgSide>();
+        public List<HpgCompanyPresent> Companies = new List<HpgCompanyPresent>();
+    }
+
+    public class HpgSide
+    {
+        public string Faction;
+        public int Mechs;
+    }
+
+    public class HpgCompanyPresent
+    {
+        public string Name;
+        public string Faction;
+        public int Missions;
+    }
+}

@@ -51,6 +51,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Domain\Bases.cs" />
     <Compile Include="Domain\ClientReward.cs" />
     <Compile Include="Domain\Company.cs" />
     <Compile Include="Domain\EventMessage.cs" />

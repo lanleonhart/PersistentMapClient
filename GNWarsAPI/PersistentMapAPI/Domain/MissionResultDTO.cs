@@ -36,6 +36,11 @@ namespace PersistentMapAPI.Domain
         // array of {Key, Value} objects, and the client writes with Newtonsoft, which writes it as one object.
         public List<MissionExtension> Extensions = new List<MissionExtension>();
 
+        // Mechs destroyed in the fight, by side: the employer's (the player and allies) and the target's (every enemy).
+        // Null from an older client, which did not count them; the HPG Frontline Report reads null as 0.
+        public int? MechsLostEmployer;
+        public int? MechsLostTarget;
+
         /// <summary>The value of one extension, or null when the result does not carry it.</summary>
         public string Extension(string key)
         {

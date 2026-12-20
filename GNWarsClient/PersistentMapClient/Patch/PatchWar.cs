@@ -40,16 +40,17 @@ namespace PersistentMapClient
 		{
 			try
 			{
-				if (__instance.HasTravelContract && Fields.warmission)
-				{
-					__instance.GlobalContracts.Add(__instance.ActiveTravelContract);
-				}
 				foreach (Contract contract in __instance.GlobalContracts)
 				{
 					contract.Override.contractDisplayStyle = ContractDisplayStyle.BaseCampaignStory;
 					int maxPriority = Mathf.FloorToInt(7 / __instance.Constants.Salvage.PrioritySalvageModifier);
 					contract.Override.salvagePotential = Mathf.Min(maxPriority, Mathf.RoundToInt(contract.SalvagePotential * Fields.settings.priorityContactPayPercentage));
 					contract.Override.negotiatedSalvage = 1f;
+				}
+				// The accepted travel contract stays on the list whenever one is held (the old flag wasn't saved, so a reload dropped it).
+				if (__instance.HasTravelContract && !__instance.GlobalContracts.Contains(__instance.ActiveTravelContract))
+				{
+					__instance.GlobalContracts.Add(__instance.ActiveTravelContract);
 				}
 				MethodInfo addIgnoredTargets = AccessTools.Method(typeof(SimGameState), "AddCareerModeIgnoredContractTargets");
 				FieldInfo fieldIgnoredTargets = AccessTools.Field(typeof(SimGameState), "ignoredContractTargets");
@@ -857,6 +858,7 @@ namespace PersistentMapClient
 									PersistentMapClient.getConsoleCount());
 								
 								mresult.playerAllies = Helper.AlliedFactionNames(game.Simulation);
+								Helper.CountMechsLost(mresult);
 
 								PersistentMapAPI.Domain.MissionReceipt receipt;
 								bool postSuccessfull = Web.PostMissionResult(mresult, game.Simulation.Player1sMercUnitHeraldryDef.Description.Name, true, out errorText, out receipt);
@@ -960,7 +962,7 @@ namespace PersistentMapClient
 			try
 			{
 				__instance.Sim.GlobalContracts.Clear();
-				if (__instance.Sim.HasTravelContract && Fields.warmission)
+				if (__instance.Sim.HasTravelContract)   // whenever one is held: the old flag wasn't saved, so a reload dropped it
 				{
 					__instance.Sim.GlobalContracts.Add(__instance.Sim.ActiveTravelContract);
 				}
@@ -1281,40 +1283,6 @@ namespace PersistentMapClient
 			catch (Exception e)
 			{
 				PersistentMapClient.Logger.LogError(e);
-			}
-		}
-	}
-
-	public static class UpgradeNameHelper
-	{
-		public static string GetUpgradeFriendlyName(PersistentMapAPI.PlanetUpgrades upgrade)
-		{
-			switch (upgrade)
-			{
-				case PersistentMapAPI.PlanetUpgrades.UnitGarrisonFacility:
-					return "Unit Garrison Facility";
-				case PersistentMapAPI.PlanetUpgrades.NavalBattery:
-					return "Naval Battery";
-				case PersistentMapAPI.PlanetUpgrades.MechRepairBays:
-					return "Mech Repair Bays";
-				case PersistentMapAPI.PlanetUpgrades.MilitarySpaceport:
-					return "Military Spaceport";
-				case PersistentMapAPI.PlanetUpgrades.MiningComplex:
-					return "Mining Complex";
-				case PersistentMapAPI.PlanetUpgrades.Foundry:
-					return "Foundry";
-				case PersistentMapAPI.PlanetUpgrades.Factory:
-					return "Factory";
-				case PersistentMapAPI.PlanetUpgrades.TradeCenter:
-					return "Trade Center";
-				case PersistentMapAPI.PlanetUpgrades.CommercialSpaceport:
-					return "Commercial Spaceport";
-				case PersistentMapAPI.PlanetUpgrades.University:
-					return "University";
-				case PersistentMapAPI.PlanetUpgrades.ResearchLab:
-					return "Research Lab";
-				default:
-					return upgrade.ToString();
 			}
 		}
 	}

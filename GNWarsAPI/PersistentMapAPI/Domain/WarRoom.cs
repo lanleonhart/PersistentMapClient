@@ -20,7 +20,7 @@ namespace PersistentMapAPI.Domain
         public bool IsNpc;
     }
 
-    /// <summary>A world a player administers, as the map and the upgrade records describe it.</summary>
+    /// <summary>A world a player administers, as the map describes it.</summary>
     public class WarRoomWorld
     {
         public string Name;
@@ -30,10 +30,6 @@ namespace PersistentMapAPI.Domain
         public int Control;
         public int Rating;
         public int Battles;
-        /// <summary>Upgrade slots the climate allows.</summary>
-        public int Slots;
-        public List<string> Upgrades = new List<string>();
-        public int DailyIncome;
     }
 
     /// <summary>A company's record in the war, from the server's own journal.</summary>
@@ -85,6 +81,7 @@ namespace PersistentMapAPI.Domain
     /// <summary>A blueprint a player holds.</summary>
     public class WarRoomBlueprint
     {
+        public string BlueprintID;
         public string DisplayName;
         public string ItemID;
         public string RequiredFactory;
@@ -93,5 +90,25 @@ namespace PersistentMapAPI.Domain
         public DateTime PurchaseDate;
         /// <summary>A world the player administers has the factory this blueprint needs.</summary>
         public bool CanRun;
+    }
+
+    /// <summary>A blueprint in the Blueprint Shop. Type: Weapons, Ammunition, Engine Cores, Heat Sinks, Upgrades or Jump Jets.</summary>
+    public class BlueprintOffer
+    {
+        public string Id, ItemID, Name, Tier, Type;
+        public int Cost, Hours;
+    }
+
+    /// <summary>Buy one blueprint. Nonce: a new id per click, so a retried request pays once.</summary>
+    public class BlueprintBuyDTO
+    {
+        public string ClientID, BlueprintID, Nonce;
+    }
+
+    /// <summary>Error is null when the blueprint was bought; Balance is the War Account after the call either way.</summary>
+    public class BlueprintBuyResult
+    {
+        public string Error, BlueprintID;
+        public int Balance;
     }
 }
