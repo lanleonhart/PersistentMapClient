@@ -60,6 +60,89 @@ namespace PersistentMapAPI.Domain
         public int TripDays;
         /// <summary>Refunds the server gave on its own (G3), newest first: the game pays each Id once.</summary>
         public List<BaseRefund> Refunds = new List<BaseRefund>();
+        /// <summary>Factory production (Order Book): how many lines the base runs (0 before a Factory), whether Advanced blueprints
+        /// can be made, and the latest orders, newest first. Null from a server without production.</summary>
+        public int Lines;
+        public bool Advanced;
+        public List<BaseOrder> Orders;
+        /// <summary>The Repair Bay: bays (0 before the Repair Facility), the Argo's repair speed-up over the base (J5), and the jobs
+        /// not done in queue order, then the latest done.</summary>
+        public int RepairBays, OrbitRepairPct;
+        /// <summary>RB2: a full base crew bay works at this rating (10, 16 with Facility II); 0 without a Repair Facility.</summary>
+        public int RepairRating;
+        public List<BaseWork> Work;
+    }
+
+    /// <summary>
+    /// A Factory order: one blueprint on one line, run after run in real time until it is removed. Times are minutes from the
+    /// server's now, so the game needs no clock of its own: MinutesLeft for the run under way, MinutesAgo since it was removed.
+    /// </summary>
+    public class BaseOrder
+    {
+        public int Id, Line, Runs, Done, PerRun, RunMinutes;
+        public string BlueprintID, ItemID, Name;
+        public bool Running, Stopped;
+        public int MinutesLeft, MinutesAgo;
+    }
+
+    public class BaseWork
+    {
+        public int Id, Cost, Days, OrderedDay, StartDay;
+        public string MechKey, Kind, Name;
+        public bool Started, Done;
+        /// <summary>A refit's parts from the Warehouse, and those going back into it when done.</summary>
+        public List<BaseCargo> Taken = new List<BaseCargo>(), Returned = new List<BaseCargo>();
+    }
+
+    /// <summary>Queues a repair or refit of a stored Mech (Take: Warehouse lines fitted, by Key and Count; Give: parts taken off), or
+    /// takes a waiting one off the list (WorkId).</summary>
+    public class BaseWorkDTO
+    {
+        public string ClientID, CareerID, MechKey, Kind, Name, NewData;
+        public int Day, Cost, Days, WorkId;
+        public List<BaseCargo> Take = new List<BaseCargo>(), Give = new List<BaseCargo>();
+    }
+
+    /// <summary>Queue one run of a held blueprint (BlueprintID), or stop a running order / take a waiting one off (OrderId).</summary>
+    public class BaseOrderDTO
+    {
+        public string ClientID, CareerID, BlueprintID;
+        public int Day, OrderId;
+    }
+
+    /// <summary>A planet's Factory store (FP9): each base there with a Factory and anything in stock, its items below its name (FP16).</summary>
+    public class BaseStore
+    {
+        public string Error;
+        public List<BaseStoreSection> Bases = new List<BaseStoreSection>();
+    }
+
+    public class BaseStoreSection
+    {
+        public int BaseId;
+        public string Name;
+        /// <summary>The asker's own base: they pay 35% of the store price (FP15, FP17).</summary>
+        public bool Mine;
+        public List<BaseStoreItem> Items = new List<BaseStoreItem>();
+    }
+
+    public class BaseStoreItem
+    {
+        public string ItemID, ItemType, Name;
+        public int Count;
+    }
+
+    /// <summary>A purchase from a Factory store. Paid is the C-Bills the buyer's game took; Nonce makes a retry go through once.</summary>
+    public class BaseStoreBuyDTO
+    {
+        public string ClientID, Nonce, ItemID;
+        public int BaseId, Count, Paid;
+    }
+
+    public class BaseStoreBuyResult
+    {
+        public string Error;
+        public bool Ok;
     }
 
     /// <summary>Found a base: in orbit over System (F1), named by the player (F5). Rename sends the same, without System (T4).</summary>
