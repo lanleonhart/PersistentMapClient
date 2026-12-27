@@ -678,7 +678,8 @@ namespace PersistentMapClient {
 
 				// Missions outside the war change nothing on the map, so they are not posted -- unless another mod has
 				// attached extensions to the result, which means it has something to tell the server about this one.
-				if (!warmission && (mresult.Extensions == null || mresult.Extensions.Count == 0)) {
+				// GN Core's rank counts (Rank...) go along with a result that is posted anyway and are no reason to post one.
+				if (!warmission && (mresult.Extensions == null || mresult.Extensions.TrueForAll(x => x.Key.StartsWith("Rank")))) {
 					Helper.SaveMissionResult(PersistentMapClient.ModDirectory, mresult, warmission);
 					PersistentMapClient.Logger.Log("Non-war mission: nothing to post");
 					return true;

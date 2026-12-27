@@ -199,6 +199,7 @@ namespace PersistentMapClient
                     lines.Add(UnregisteredNotice(receipt));
                 if (receipt.Duplicate)
                     lines.Add("(The server already had this result; it was not counted twice.)");
+                lines.AddRange(receipt.RankNews ?? new List<string>());
                 return string.Join("\n\n", lines);
             }
             if (receipt.Flipped)
@@ -217,6 +218,7 @@ namespace PersistentMapClient
                 lines.Add(UnregisteredNotice(receipt));
             if (receipt.Duplicate)
                 lines.Add("(The server already had this result; it was not counted twice.)");
+            lines.AddRange(receipt.RankNews ?? new List<string>());
             return string.Join("\n\n", lines);
         }
 

@@ -18,6 +18,8 @@ namespace PersistentMapAPI.Domain
         /// <summary>Game days to build.</summary>
         public int Days;
         public int Max = 1;
+        /// <summary>Storage each one built adds, in tons (the Warehouse).</summary>
+        public double Tons;
         /// <summary>Allied companies only, on their own faction's planets (F6).</summary>
         public bool Allied;
         /// <summary>Never built: open to every allied company on its own faction's planet (W2, Planetary Administration).</summary>

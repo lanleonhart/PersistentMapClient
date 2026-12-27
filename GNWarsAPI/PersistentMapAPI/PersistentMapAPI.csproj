@@ -60,6 +60,7 @@
     <Compile Include="Extensions.cs" />
     <Compile Include="Domain\HpgMail.cs" />
     <Compile Include="Domain\MissionReceipt.cs" />
+    <Compile Include="Domain\RankBoard.cs" />
     <Compile Include="Domain\WarRoom.cs" />
     <Compile Include="Domain\NewsReport.cs" />
     <Compile Include="Domain\Lobby.cs" />

@@ -35,12 +35,16 @@ namespace PersistentMapAPI.Domain
         public int TargetBefore, TargetAfter;
         public bool Flipped;
         public string OldOwner, NewOwner;
+        /// <summary>The employer's planetary support as the server worked it out for this mission (WarRules.ComputeSupport). Null on older receipts.</summary>
+        public int? Support;
         public int Currency;
         public List<FactionControl> Control = new List<FactionControl>();
         /// <summary>The popup's title when the server has a better one than "War Report" or "Contract Report". Old clients ignore it.</summary>
         public string Title;
         /// <summary>Extra lines for the player, shown before the rest of the report. Old clients ignore them.</summary>
         public List<string> Notes = new List<string>();
+        /// <summary>A promotion or commendations this mission earned, shown at the end of the report. Null when none.</summary>
+        public List<string> RankNews;
 
         public static MissionReceipt Reject(MissionResultDTO mission, string reason, bool retry = false)
         {

@@ -505,6 +505,7 @@ namespace PersistentMapClient
 	public static class Starmap_PopulateMap_Patch
 	{
 
+		private const string UninhabitedTag = "planet_other_empty";
 		private static MethodInfo methodSetOwner = AccessTools.Method(typeof(StarSystemDef), "set_OwnerValue");
 		private static FieldInfo fieldSetContractEmployers = AccessTools.Field(typeof(StarSystemDef), "contractEmployerIDs");
 		private static FieldInfo fieldSetContractTargets = AccessTools.Field(typeof(StarSystemDef), "contractTargetIDs");
@@ -538,6 +539,7 @@ namespace PersistentMapClient
 				var warByName = new Dictionary<string, PersistentMapAPI.Domain.StarSystem>();
 				foreach (var s in Fields.currentMap.systems) if (s?.name != null && !warByName.ContainsKey(s.name)) warByName[s.name] = s;
 				int ownersChanged = 0;
+				bool restock = false;
 
 				PersistentMapClient.Logger.Log($"Processing Starmap: {Fields.currentMap.systems.Count}");
 				foreach (PersistentMapAPI.Domain.StarSystem system in Fields.currentMap.systems)
@@ -603,6 +605,16 @@ namespace PersistentMapClient
 						system2.Tags.Remove(Helper.GetFactionTag(oldOwner));
 						system2.Tags.Add(Helper.GetFactionTag(newOwner));
 
+						// A world a faction holds is inhabited: one captured in the war loses
+						// the Uninhabited tag it has in the map files, or its stores and provisions stay shut. The game's own
+						// copy of the tags is saved with the career, so only the first time counts as news for the stores.
+						// ponytail: not put back if the world returns to nobody; the map files still have it if that is ever wanted
+						if (newOwner != null && !newOwner.IsInvalidUnset && newOwner != FactionEnumeration.GetNoFactionValue())
+						{
+							system2.Def.Tags.Remove(UninhabitedTag);
+							if (system2.Tags.Remove(UninhabitedTag) && system2 == simGame.CurSystem) restock = true;
+						}
+
 						// Update the contracts on the system
 						fieldSetContractEmployers.SetValue(system2.Def, Helper.GetEmployees(system2, simGame, system));
 						fieldSetContractTargets.SetValue(system2.Def, Helper.GetTargets(system2, simGame, system));
@@ -654,6 +666,8 @@ namespace PersistentMapClient
 
 				try
 				{
+					// the stores here were stocked for an empty world: stock them as on arrival
+					if (restock) simGame.CurSystem.RefreshShops();
 					// refresh shop because after save load the shop may reload before we know the client's id
 					PersistentMapClient.shop.RefreshShop();
 					PersistentMapClient.blackmarketShop.RefreshShop();
@@ -903,6 +917,7 @@ namespace PersistentMapClient
 						// The same list as a war result carries. Left empty, the server stored "no allies" for the company
 						// whenever one of these was posted.
 						mresult.playerAllies = Helper.AlliedFactionNames(game.Simulation);
+						Helper.CountMechsLost(mresult);
 
 						PersistentMapAPI.Domain.MissionReceipt receipt;
 						bool postSuccessfull = Web.PostMissionResult(mresult, game.Simulation.Player1sMercUnitHeraldryDef.Description.Name, false, out errorText, out receipt);
