@@ -54,6 +54,7 @@
     <Compile Include="Util\InstallCheck.cs" />
     <Compile Include="Util\MissionOutbox.cs" />
     <Compile Include="Util\ReflectionHelper.cs" />
+    <Compile Include="Util\WarText.cs" />
     <Compile Include="Util\Web.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -81,7 +81,7 @@ namespace PersistentMapClient
 					{
 						Fields.cheater = true;
 						SimGameInterruptManager interruptQueue = (SimGameInterruptManager)AccessTools.Field(typeof(SimGameState), "interruptQueue").GetValue(__instance);
-						interruptQueue.QueueGenericPopup_NonImmediate("Save Edited!", "You have edited your save file in a way that disqualifies you from the war game, your missions wont be influenceing the war. All other fucntions work as normally.", true);
+						interruptQueue.QueueGenericPopup_NonImmediate(WarText.SaveEdited, WarText.SaveEditedMessage, true);
 						break;
 					}
 				}
@@ -98,9 +98,7 @@ namespace PersistentMapClient
 				{
 					PersistentMapClient.Logger.Log($"Session will not move the war: {wontCount}");
 					SimGameInterruptManager queue = (SimGameInterruptManager)AccessTools.Field(typeof(SimGameState), "interruptQueue").GetValue(__instance);
-					queue.QueueGenericPopup_NonImmediate("Missions will not count",
-						wontCount + "\n\nYou can play normally, but nothing you fly this session will move planetary control. "
-						+ "Close the game and press Play in the GN Wars launcher to fix it.", true);
+					queue.QueueGenericPopup_NonImmediate(WarText.MissionsWillNotCount, WarText.SessionWarning(wontCount), true);
 				}
 				var gawTag = __instance.CompanyTags.FirstOrDefault(x => x.StartsWith("GalaxyAtWarSave"));
 				if (!string.IsNullOrEmpty(gawTag))
@@ -121,7 +119,7 @@ namespace PersistentMapClient
 				{
 					Fields.cheater = true;
 					SimGameInterruptManager interruptQueue = (SimGameInterruptManager)AccessTools.Field(typeof(SimGameState), "interruptQueue").GetValue(__instance);
-					interruptQueue.QueueGenericPopup_NonImmediate("Save Invalid", "This Career has been used in Offline(WIIC or GaW) mode and is not able to participate in the Online map", true);
+					interruptQueue.QueueGenericPopup_NonImmediate(WarText.SaveInvalid, WarText.SaveInvalidMessage, true);
 				}
 
 			}
@@ -236,7 +234,7 @@ namespace PersistentMapClient
 					___Sim.CompanyStats.AddStatistic<int>("BtSaveEdit.FundsAdded", 1);
 					Fields.cheater = true;
 					SimGameInterruptManager interruptQueue = (SimGameInterruptManager)AccessTools.Field(typeof(SimGameState), "interruptQueue").GetValue(__instance);
-					interruptQueue.QueueGenericPopup_NonImmediate("Save Edited!", "You have edited your save file in a way that disqualifies you from the war game, your missions wont be influenceing the war. All other fucntions work as normally.", true);
+					interruptQueue.QueueGenericPopup_NonImmediate(WarText.SaveEdited, WarText.SaveEditedMessage, true);
 
 				}
 				if (___curType == SGDebugEventWidget.DebugType.Add_Mech)
@@ -244,7 +242,7 @@ namespace PersistentMapClient
 					___Sim.CompanyStats.AddStatistic<int>("BtSaveEdit.MechsAdded", 1);
 					Fields.cheater = true;
 					SimGameInterruptManager interruptQueue = (SimGameInterruptManager)AccessTools.Field(typeof(SimGameState), "interruptQueue").GetValue(__instance);
-					interruptQueue.QueueGenericPopup_NonImmediate("Save Edited!", "You have edited your save file in a way that disqualifies you from the war game, your missions wont be influenceing the war. All other fucntions work as normally.", true);
+					interruptQueue.QueueGenericPopup_NonImmediate(WarText.SaveEdited, WarText.SaveEditedMessage, true);
 
 				}
 				PersistentMapClient.incrementConsoleCount();
@@ -526,7 +524,7 @@ namespace PersistentMapClient
 				{
 					PersistentMapClient.Logger.Log("Map not found");
 					SimGameInterruptManager interruptQueue = (SimGameInterruptManager)fieldSimGameInterruptManager.GetValue(simGame);
-					interruptQueue.QueueGenericPopup_NonImmediate("Connection Failure", "Map could not be downloaded", true);
+					interruptQueue.QueueGenericPopup_NonImmediate(WarText.ConnectionFailure, WarText.MapUnavailable, true);
 					return;
 				}
 
@@ -633,7 +631,7 @@ namespace PersistentMapClient
 						if (newOwner != oldOwner)
 						{
 							ownersChanged++;
-							changeNotifications.Add($"{newOwner.Name} forces captured {system2.Name} from {oldOwner.Name}");
+							changeNotifications.Add(WarText.OwnerChanged(newOwner.Name, system2.Name, oldOwner.Name));
 							foreach (StarSystem changedSystem in simGame.Starmap.GetAvailableNeighborSystem(system2))
 								transitiveContractUpdateTargets.Add(changedSystem);
 						}
@@ -657,7 +655,7 @@ namespace PersistentMapClient
 				if (changeNotifications.Count > 0 && !Fields.firstpass)
 				{
 					SimGameInterruptManager interruptQueue2 = (SimGameInterruptManager)fieldSimGameInterruptManager.GetValue(simGame);
-					interruptQueue2.QueueGenericPopup_NonImmediate("War Activities", string.Join("\n", changeNotifications.ToArray()), true);
+					interruptQueue2.QueueGenericPopup_NonImmediate(WarText.WarActivities, string.Join("\n", changeNotifications.ToArray()), true);
 				}
 				else
 				{
@@ -700,7 +698,7 @@ namespace PersistentMapClient
 				if (!string.IsNullOrEmpty(mail.factionMessage) && mail.factionMessage != Fields.lastFactionMsg)
 				{
 					Fields.lastFactionMsg = mail.factionMessage;
-					mailQueue.QueueGenericPopup_NonImmediate("Priority HPG News", mail.factionMessage, true);
+					mailQueue.QueueGenericPopup_NonImmediate(WarText.PriorityNews, mail.factionMessage, true);
 				}
 
 				bool hasRewards = false;
@@ -712,7 +710,7 @@ namespace PersistentMapClient
 
 				if (hasRewards)
 				{
-					mailQueue.QueueGenericPopup_NonImmediate("Package Delivery", "Commander,\n\nSomeone dropped a package off for you, advance a day to open it", true);
+					mailQueue.QueueGenericPopup_NonImmediate(WarText.PackageDelivery, WarText.PackageMessage, true);
 				}
 
 				foreach (PersistentMapAPI.Domain.EventMessage message in mail.events)
@@ -720,7 +718,7 @@ namespace PersistentMapClient
 					if (!Fields.usedEvents.Contains(message.id))
 					{
 						Fields.usedEvents.Add(message.id);
-						mailQueue.QueueGenericPopup_NonImmediate("INN News", $"{message.text}\n\nHours Remaining:{message.remaining}", true);
+						mailQueue.QueueGenericPopup_NonImmediate(WarText.InnNews, WarText.TimedNews(message.text, message.remaining), true);
 					}
 				}
 				foreach (PersistentMapAPI.Domain.EventMessage message in mail.news)
@@ -728,7 +726,7 @@ namespace PersistentMapClient
 					if (!Fields.usedNews.Contains(message.id))
 					{
 						Fields.usedNews.Add(message.id);
-						mailQueue.QueueGenericPopup_NonImmediate("INN News", message.text, true);
+						mailQueue.QueueGenericPopup_NonImmediate(WarText.InnNews, message.text, true);
 					}
 				}
 			}
@@ -839,7 +837,7 @@ namespace PersistentMapClient
 						{
 							Fields.skipmission = false;
 							SimGameInterruptManager interruptQueue = (SimGameInterruptManager)AccessTools.Field(typeof(SimGameState), "interruptQueue").GetValue(game.Simulation);
-							interruptQueue.QueueGenericPopup_NonImmediate("Invalid Mission!", "Something went wrong with your mission, result not uploaded.", true);
+							interruptQueue.QueueGenericPopup_NonImmediate(WarText.InvalidMission, WarText.InvalidMissionMessage, true);
 							return;
 						}
 						bool updated = false;
@@ -880,14 +878,14 @@ namespace PersistentMapClient
 								if (!postSuccessfull)
 								{
 									// No receipt means the result is waiting in the outbox; a receipt means the server gave a final no
-									interruptQueue.QueueGenericPopup_NonImmediate(receipt == null ? "Result Saved" : "Result Refused", errorText, true);
+									interruptQueue.QueueGenericPopup_NonImmediate(receipt == null ? WarText.ResultSaved : WarText.ResultRefused, errorText, true);
 									Fields.canPostSalvage = false;
 								}
 								else
 								{
 									PersistentMapClient.incrementMissionCount();
 									Fields.canPostSalvage = true;
-									interruptQueue.QueueGenericPopup_NonImmediate(!string.IsNullOrEmpty(receipt.Title) ? receipt.Title : (receipt.WarMission ? "War Report: " : "Contract Report: ") + receipt.System, Helper.DescribeReceipt(receipt), true);
+									interruptQueue.QueueGenericPopup_NonImmediate(!string.IsNullOrEmpty(receipt.Title) ? receipt.Title : (receipt.WarMission ? WarText.WarReport : WarText.ContractReport) + receipt.System, Helper.DescribeReceipt(receipt), true);
 								}
 								updated = true;
 								break;
@@ -896,7 +894,7 @@ namespace PersistentMapClient
 						if (!updated)
 						{
 							SimGameInterruptManager interruptQueue = (SimGameInterruptManager)AccessTools.Field(typeof(SimGameState), "interruptQueue").GetValue(game.Simulation);
-							interruptQueue.QueueGenericPopup_NonImmediate("You are surrounded!", "There is no more neighbor system in your factions control, so you didnt earn any influence here.", true);
+							interruptQueue.QueueGenericPopup_NonImmediate(WarText.Surrounded, WarText.SurroundedMessage, true);
 						}
 					}
 					else
@@ -925,14 +923,14 @@ namespace PersistentMapClient
 						if (receipt != null && receipt.Accepted)
 						{
 							SimGameInterruptManager interruptQueue = (SimGameInterruptManager)AccessTools.Field(typeof(SimGameState), "interruptQueue").GetValue(game.Simulation);
-							interruptQueue.QueueGenericPopup_NonImmediate(!string.IsNullOrEmpty(receipt.Title) ? receipt.Title : "Contract Report: " + receipt.System, Helper.DescribeReceipt(receipt), true);
+							interruptQueue.QueueGenericPopup_NonImmediate(!string.IsNullOrEmpty(receipt.Title) ? receipt.Title : WarText.ContractReport + receipt.System, Helper.DescribeReceipt(receipt), true);
 						}
 						else if (PriorityContracts.IsOne(__instance))
 						{
 							// Taken as a war contract, finished after the alliance ended. Without this the war simply never moved.
 							SimGameInterruptManager interruptQueue = (SimGameInterruptManager)AccessTools.Field(typeof(SimGameState), "interruptQueue").GetValue(game.Simulation);
-							interruptQueue.QueueGenericPopup_NonImmediate("Contract Report: " + system.Name,
-								$"{__instance.Override.employerTeam.FactionValue.FactionDef.ShortName} is no longer your ally, so this mission was not sent to the war. You were paid as for any contract.", true);
+							interruptQueue.QueueGenericPopup_NonImmediate(WarText.ContractReport + system.Name,
+								WarText.AllianceEnded(__instance.Override.employerTeam.FactionValue.FactionDef.ShortName), true);
 						}
 					}
 				}
@@ -1226,8 +1224,8 @@ namespace PersistentMapClient
 					return false;
 				}
 				string primaryButtonText = Strings.T("Confirm");
-				string message = Strings.T("Commander, we're locked into our existing contract already. We can't take another one without seeing this one through first. We've got enough problems with people shooting us already, let's not add lawyers to the mix.");
-				PauseNotification.Show("CONTRACT VIOLATION", message, __instance.GetCrewPortrait(SimGameCrew.Crew_Darius), string.Empty, true, cancelAction, primaryButtonText, null, null);
+				string message = WarText.ContractWarning;
+				PauseNotification.Show(WarText.ContractViolation, message, __instance.GetCrewPortrait(SimGameCrew.Crew_Darius), string.Empty, true, cancelAction, primaryButtonText, null, null);
 				return false;
 			}
 			catch (Exception e)
@@ -1250,7 +1248,7 @@ namespace PersistentMapClient
 				PersistentMapAPI.Domain.ClientReward reward = Fields.rewards[0];
 				try
 				{
-					mailQueue.QueueGenericPopup_NonImmediate("War Reward", reward.rewardText, true);
+					mailQueue.QueueGenericPopup_NonImmediate(WarText.WarReward, reward.rewardText, true);
 					if (reward.cbills != 0)
 					{
 						__instance.AddFunds(reward.cbills, null, true);

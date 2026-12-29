@@ -693,28 +693,28 @@ namespace PersistentMapClient {
 				// Older results first, so the war sees them in the order they were fought
 				MissionOutbox.Flush(mresult.MissionId);
 				if (MissionOutbox.Count > 1) {
-					errorText = $"The war server could not be reached. Your result is saved and will be sent automatically ({MissionOutbox.Count} waiting).";
+					errorText = WarText.ServerUnreachable(MissionOutbox.Count);
 					return false;
 				}
 
 				receipt = SendMissionResult(mresult, companyName);
 				if (receipt == null || (!receipt.Accepted && receipt.Retry)) {
-					string why = receipt != null && !string.IsNullOrEmpty(receipt.Reason) ? receipt.Reason : "The war server could not take your result right now.";
-					errorText = $"{why} It is saved and will be sent automatically ({MissionOutbox.Count} waiting).";
+					string why = receipt != null && !string.IsNullOrEmpty(receipt.Reason) ? receipt.Reason : WarText.RetryReason;
+					errorText = WarText.ResultQueued(why, MissionOutbox.Count);
 					receipt = null;
 					return false;
 				}
 
 				MissionOutbox.Remove(mresult.MissionId);
 				if (!receipt.Accepted) {
-					errorText = string.IsNullOrEmpty(receipt.Reason) ? "The war server refused this result." : receipt.Reason;
+					errorText = string.IsNullOrEmpty(receipt.Reason) ? WarText.RefusedReason : receipt.Reason;
 					return false;
 				}
 				return true;
 			}
 			catch (Exception e) {
 				PersistentMapClient.Logger.LogError(e);
-				errorText = "Something went wrong saving your result. See persistent_map_client.log.";
+				errorText = WarText.SaveFailed;
 				return false;
 			}
 		}
