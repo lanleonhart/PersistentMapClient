@@ -152,9 +152,8 @@ namespace PersistentMapClient
             string careerId = PersistentMapClient.companyStats != null && PersistentMapClient.companyStats.ContainsStatistic(PersistentMapClient.CAREER_ID_STAT)
                 ? PersistentMapClient.companyStats.GetValue<string>(PersistentMapClient.CAREER_ID_STAT) : "";
             if (string.IsNullOrEmpty(careerId))
-                return "This career is not registered, so its influence is capped. Register it in Discord to count in full.";
-            return "This career is not registered, so its influence is capped. Its Career ID is " + careerId
-                + (CopyToClipboard(careerId) ? " and has been copied to your clipboard: paste it into /register in Discord." : ". Give it to /register in Discord.");
+                return WarText.Unregistered;
+            return WarText.Registration(careerId, CopyToClipboard(careerId));
         }
 
         // GUIUtility lives in a Unity module this mod does not reference, so it is reached by name
@@ -177,12 +176,12 @@ namespace PersistentMapClient
             var lines = new List<string>();
             if (!receipt.Verified)
             {
-                lines.Add("This install does not match the mod pack, so the mission did not move the war map.");
+                lines.Add(WarText.InstallMismatch);
                 if (!string.IsNullOrEmpty(receipt.NonWarReason))
                     lines.Add(receipt.NonWarReason);
-                lines.Add("Start the game through the GNWars launcher and use Repair install to put the original files back.");
+                lines.Add(WarText.RepairInstall);
                 if (receipt.Currency > 0)
-                    lines.Add($"War account: +{receipt.Currency:N0}.");
+                    lines.Add(WarText.Credit(receipt.Currency));
                 return string.Join("\n\n", lines);
             }
             if (receipt.Notes != null)
@@ -190,34 +189,34 @@ namespace PersistentMapClient
             if (!receipt.WarMission)
             {
                 if (receipt.Notes == null || receipt.Notes.Count == 0)
-                    lines.Add("Contract work, not a war mission: the map did not move.");
+                    lines.Add(WarText.ContractOnly);
                 if (!string.IsNullOrEmpty(receipt.NonWarReason))
                     lines.Add(receipt.NonWarReason);
                 if (receipt.Currency > 0)
-                    lines.Add($"War account: +{receipt.Currency:N0}, at the reduced rate for work outside the war. This is your GNWars balance in Discord (/balance), not your company funds.");
+                    lines.Add(WarText.ReducedCredit(receipt.Currency) + WarText.BalanceNote);
                 if (!receipt.Registered)
                     lines.Add(UnregisteredNotice(receipt));
                 if (receipt.Duplicate)
-                    lines.Add("(The server already had this result; it was not counted twice.)");
+                    lines.Add(WarText.Duplicate);
                 lines.AddRange(receipt.RankNews ?? new List<string>());
                 return string.Join("\n\n", lines);
             }
             if (receipt.Flipped)
-                lines.Add($"PLANET CAPTURED: {receipt.System} passes from {receipt.OldOwner} to {receipt.NewOwner}.");
+                lines.Add(WarText.Captured(receipt));
             if (receipt.FortificationLost > 0)
-                lines.Add($"You tore down {receipt.FortificationLost} points of {receipt.Target} fortification.");
+                lines.Add(WarText.Fortification(receipt));
             if (receipt.PointsTraded > 0)
-                lines.Add($"{receipt.Employer} control: {receipt.EmployerBefore} -> {receipt.EmployerAfter} (+{receipt.PointsTraded}).  {receipt.Target}: {receipt.TargetBefore} -> {receipt.TargetAfter}.");
+                lines.Add(WarText.ControlChange(receipt));
             else if (receipt.FortificationLost == 0)
-                lines.Add(receipt.Gain > 0 ? "The front did not move this time." : "A defeat moves nothing on the map.");
+                lines.Add(receipt.Gain > 0 ? WarText.NoChange : WarText.Defeat);
             if (receipt.Control != null && receipt.Control.Count > 0)
-                lines.Add("Control now: " + string.Join(", ", receipt.Control.Select(c => $"{c.faction} {c.percentage}")) + ".");
+                lines.Add(WarText.ControlNow + string.Join(", ", receipt.Control.Select(c => $"{c.faction} {c.percentage}")) + ".");
             if (receipt.Currency > 0)
-                lines.Add($"War account: +{receipt.Currency:N0}. This is your GNWars balance in Discord (/balance), not your company funds.");
+                lines.Add(WarText.Credit(receipt.Currency) + WarText.BalanceNote);
             if (!receipt.Registered)
                 lines.Add(UnregisteredNotice(receipt));
             if (receipt.Duplicate)
-                lines.Add("(The server already had this result; it was not counted twice.)");
+                lines.Add(WarText.Duplicate);
             lines.AddRange(receipt.RankNews ?? new List<string>());
             return string.Join("\n\n", lines);
         }

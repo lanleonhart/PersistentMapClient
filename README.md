@@ -33,3 +33,9 @@ Keep the folder layout as it is: the project files find each other and the `dlls
 ## Settings
 
 The client reads the war server's address from its settings (ServerURL, in Mods\PersistentMapClient\settings.json). The default is the GN Wars server, https://gnwars.net/.
+
+## In-game language
+
+The client uses BATTLETECH's language setting for its own notifications, mission reports and shop tabs. Select Russian in the game to see the translation. Other languages keep the existing text. News, custom report titles, registration notes and other messages supplied by the server stay in the language they arrive in.
+
+After a Release build, run `./tests/Test-WarText.ps1` in PowerShell from the repository root to check receipt formatting and language switching without starting the game or contacting the server.

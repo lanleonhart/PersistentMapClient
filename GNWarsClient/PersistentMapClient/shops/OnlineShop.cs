@@ -55,11 +55,11 @@ namespace PersistentMapClient.shops
             {
                 try
                 {
-                    return Control.State?.CurrentSystem?.Name == "Terra" ? "FACTORY" : (RelatedFaction == null ? "ERROR_FACTION" : RelatedFaction.Name + " Online");
+                    return Control.State?.CurrentSystem?.Name == "Terra" ? WarText.Factory : (RelatedFaction == null ? "ERROR_FACTION" : WarText.FactionShop(RelatedFaction.Name));
                 }
                 catch
                 {
-                    return "Online";
+                    return WarText.Online;
                 }
             }
         }

@@ -17,7 +17,7 @@ namespace PersistentMapClient.shops
         public new bool isBlackMarket = true;
 
         public override string Name => "Online BlackMarket";
-        public override string TabText => RelatedFaction == null ? "ERROR_FACTION" : RelatedFaction.Name + " Blackmarket";
+        public override string TabText => RelatedFaction == null ? "ERROR_FACTION" : WarText.BlackMarket(RelatedFaction.Name);
 
         public Sprite internalSprite;
         public override bool Exists
