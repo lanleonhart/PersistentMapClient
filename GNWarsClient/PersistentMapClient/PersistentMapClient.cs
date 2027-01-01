@@ -84,7 +84,10 @@ namespace PersistentMapClient {
             companyStats = stats;
 
 
-            if (!companyStats.ContainsStatistic(CLIENT_ID_STAT)) { companyStats.AddStatistic(CLIENT_ID_STAT, Fields.settings.ClientID); };
+            if (!companyStats.ContainsStatistic(CLIENT_ID_STAT)) { companyStats.AddStatistic(CLIENT_ID_STAT, Fields.settings.ClientID); }
+            // A save moved to another install still carries the old install's id. Missions are stamped with this install's,
+            // so the server saw two different ids and refused every one of them, and /relink could not help.
+            else if (!string.IsNullOrEmpty(Fields.settings.ClientID)) { companyStats.Set(CLIENT_ID_STAT, Fields.settings.ClientID); }
             if (!companyStats.ContainsStatistic(CAREER_ID_STAT) && init) 
             {
                 Guid careerId = Guid.NewGuid();
